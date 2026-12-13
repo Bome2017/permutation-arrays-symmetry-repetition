@@ -1,0 +1,13 @@
+BRANCH_ID_MULT_2_v9.cnf DRAT VERIFIED
+BRANCH_ID_MULT_3_v9.cnf DRAT VERIFIED
+{"class": "C2", "K": 15, "m": 2, "sha256": "38726895d43c8fbc6039bc3f95331026c1f091b1900df596f1a9906ff86a9ccc", "vars": 437919, "clauses": 2370769, "bytes": 48344283}
+{"class": "C3a", "K": 10, "m": 3, "sha256": "19e68ea571cdd49dc4d509cb1b295d741e20c85fc9da0c8bb22b3103bc9a2756", "vars": 289089, "clauses": 1778199, "bytes": 34110857}
+{"class": "C3b", "K": 10, "m": 3, "sha256": "973e2ad6c277ff00da9b59376e393e14ade747c5b43b92598fb163b4b8bed187", "vars": 189889, "clauses": 1016889, "bytes": 19395461}
+{"class": "C3c", "K": 10, "m": 3, "sha256": "b16b5eaf3010b2c0628d302fd60c0719766a21e505eeb79b451ffcc14bb75e45", "vars": 150089, "clauses": 763359, "bytes": 14428144}
+CNF_REGENERATION=PASS
+qsb2_C2.drat proof bytes PASS
+qsb2_C3a.drat proof bytes PASS
+qsb2_C3b.drat proof bytes PASS
+qsb2_C3c.drat proof bytes PASS
+URS DRAT acceptance rests on archived checker receipts.
+PASS

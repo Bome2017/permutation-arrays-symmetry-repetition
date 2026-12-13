@@ -1,0 +1,45 @@
+\section{Distinct rows in a perfect sequence covering array}\label{sec:psca}
+A $\operatorname{PSCA}(v,3,\lambda)$ is a multiset of permutations of $[v]$ such that every ordered triple of distinct symbols is a subsequence of exactly $\lambda$ rows, with multiplicity. The three symbols need not be adjacent. We use the multiset formulation throughout, as in the sequence covering literature \cite{yuster,gentle-wanless,njl}. The row count and relabeling arguments are standard. In particular, normalization at the identity is related to the construction method of Na, Jedwab and Li \cite[\S3.1]{njl}. Our question concerns an obstruction to repetition without a group assumption.
+
+\begin{theorem}\label{thm:distinct}
+Every $\operatorname{PSCA}(9,3,3)$ consists of eighteen pairwise distinct permutations.
+\end{theorem}
+
+\begin{proof}
+For $v\ge3$ every row contains $\binom{v}{3}$ ordered triples. There are $6\binom{v}{3}$ triples to cover, so the number of rows is $6\lambda$. Each row contributes to the count of each triple that it contains, hence has multiplicity at most $\lambda$.
+
+Suppose a row repeats at the stated parameters. Choose a row $\pi$ of maximum multiplicity $m\in\{2,3\}$. Relabel by $\pi^{-1}$, which induces a bijection on ordered triples. The resulting multiset has exactly $m$ copies of the identity. Sort it lexicographically, retaining ties. The identity is least, so rows $0,\ldots,m-1$ equal the identity and row $m$ differs from it. Conversely these conditions on a nondecreasing sequence force that exact multiplicity. We need no restriction on the multiplicities of other rows.
+
+The two formulas in Table~\ref{tab:repeat} implement these necessary conditions. In each of the 18 rows, variables $X_{rps}$ state that position $p$ contains symbol $s$. Exactly one symbol occupies each position and each symbol occurs exactly once. For each unordered pair, the occupied positions force a Boolean comparison in the actual order of the symbols. Its negation represents the reverse order. A triple indicator for $(a,b,c)$ is equivalent to the conjunction of $a$ preceding $b$ and $b$ preceding $c$. The number of true indicators down each of the 504 triple columns must be three.
+
+For completeness, for a list of Boolean tests $x_1,\ldots,x_\ell$, the threshold $s_{ij}$ for at least $j$ true tests among the first $i$ is encoded by
+\[
+ s_{ij}\ \longleftrightarrow\
+ s_{i-1,j}\ \lor\ (x_i\land s_{i-1,j-1}),\qquad
+ s_{i0}=1,\quad s_{ij}=0\quad(j>i).
+\]
+Induction on $i$ gives the stated meaning. Enforcing $s_{\ell,3}$ and $\neg s_{\ell,4}$ fixes the count. The preceding proof uses this recurrence for both ordered-pair orbit counts and equates their thresholds. For a single-symbol orbit the encoder imposes the quota $q$ on $K$ representatives by forbidding every set of $q+1$ true indicators and every set of $K-q+1$ false indicators. For adjacent rows, equality of the previous prefix forbids a descending pair at the next position. Equality throughout is permitted. Unit clauses fix the $m$ identity rows and a single disjunction requires some position in row $m$ to differ from the identity. Thus any counterexample gives a satisfying assignment in one of the two cases, with all auxiliary bits given by their defining values.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Identity multiplicity & Variables & Clauses & DRAT bytes\\
+\midrule
+2 & 44,731 & 217,525 & 13,136,748\\
+3 & 44,731 & 217,534 & 4,208,451\\
+\bottomrule
+\end{tabular}
+\caption{The two non-strict row-order encodings. Both stored proofs were accepted by \texttt{drat-trim} after formula regeneration.}\label{tab:repeat}
+\end{table}
+The checked refutations therefore exclude both multiplicities.
+\end{proof}
+
+The multiplicity-three case admits a further reduction already in the verification record. Three identity rows exhaust every increasing triple. Each of the fifteen other rows then has longest increasing subsequence of length at most two. Restricting all rows to any five symbols preserves the count for each surviving triple, and none of those fifteen restrictions can be increasing. Hence this branch would also yield an array on five symbols with exactly three identity rows. The proof in Table~\ref{tab:repeat} does not depend on a smaller-instance enumeration.
+
+\section{Scope, evidence and contributions}
+The reflection result excludes pure left and pure right stabilizers. It does not classify simultaneous relabelings of symbols and columns. The sequence covering result licenses a distinct-row formulation at the specified triple of parameters only. In particular, other strengths or multiplicities are outside its scope. Neither argument constructs an array or proves the corresponding class empty. The two conclusions use related counting and encoding techniques under different incidence constraints. We do not infer one from the other or assert exhaustive priority.
+
+The supplement supplies the two encoders, six formula identities, six proof traces including a separate compressed volume, and the Lean sources for the structural reflection argument. The logical interpretation of the formulas and the correctness of the external checker remain outside Lean. The sequence covering result uses the written argument and checked finite exclusions.
+
+Sanjit Singh Mehat directed the research, set the verification standards and selected the results for consolidation. He takes responsibility for their selection and presentation. AI systems contributed substantive mathematical reductions, computational implementations, formal proof work and exposition. The archived work includes an Aristotle formalization and a separate sequence covering reduction study. The independent qualification used its own sequence covering encoder. Codex reviewed the arguments and evidence, regenerated the formulas, checked the sequence covering proof traces and prepared the combined exposition. These reviews do not constitute independent human peer review.

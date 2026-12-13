@@ -1,0 +1,8 @@
+{
+  "branch": "BRANCH_ID_MULT_2_v9",
+  "cnf_clauses": 217525,
+  "cnf_sha256": "c52899c5d20a5f68772da351b154ecb55cbbaf74dbecc7155168ae0c0a518b0c",
+  "cnf_variables": 44731,
+  "proof_bytes": 13136748,
+  "proof_sha256": "2c56d07d7447d0d94a98032524d4dd127a41572fcd89abb1072c9d87662c9fba"
+}

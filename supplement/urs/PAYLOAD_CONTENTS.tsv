@@ -1,0 +1,12 @@
+class	kind	path	bytes	sha256	vars	clauses	fresh_check
+2^5	CNF	cnf/qsb2_C2.cnf	48344283	38726895d43c8fbc6039bc3f95331026c1f091b1900df596f1a9906ff86a9ccc	437919	2370769	byte-identical regeneration
+2^5	DRAT	drat/qsb2_C2.drat	4077232423	c0f2e2dd078cf8613744564b9586365d409ba093147b1931bd1521062b0b84d9	-	-	exit 0; s VERIFIED; 6715.613 s
+3*1^7	CNF	cnf/qsb2_C3a.cnf	34110857	19e68ea571cdd49dc4d509cb1b295d741e20c85fc9da0c8bb22b3103bc9a2756	289089	1778199	byte-identical regeneration
+3*1^7	DRAT	drat/qsb2_C3a.drat	41363037	c347a01ec28bb5400c40fe85e9d710c94a911993e0014b775b8733ad8f62b6b5	-	-	exit 0; s VERIFIED; 21.279 s
+3^2*1^4	CNF	cnf/qsb2_C3b.cnf	19395461	973e2ad6c277ff00da9b59376e393e14ade747c5b43b92598fb163b4b8bed187	189889	1016889	byte-identical regeneration
+3^2*1^4	DRAT	drat/qsb2_C3b.drat	29945262	162d0ce8fdb25e33e6b820a5fb6aa2f9bb7a835e0f96e631d11e1e1aa25aa342	-	-	exit 0; s VERIFIED; 15.172 s
+3^3*1	CNF	cnf/qsb2_C3c.cnf	14428144	b16b5eaf3010b2c0628d302fd60c0719766a21e505eeb79b451ffcc14bb75e45	150089	763359	byte-identical regeneration
+3^3*1	DRAT	drat/qsb2_C3c.drat	31394689	fe04356809aa74f34dc6e597c0524fe644e1e655821f3b7aedcb62dc3d5d9af0	-	-	exit 0; s VERIFIED; 28.959 s
+checker	binary	checker/drat-trim	44800	21e3b48098085f71446875cec54a0fe5368e82b2d27d1f317c6778193875a28c	-	-	x86_64 macOS
+checker	source	checker/drat-trim.c	59546	d834b649f437e091597f5347f259b9f681087f89ca0844d0cee250a1a1a0c2ee	-	-	commit 2e3b2dc0ecf938addbd779d42877b6ed69d9a985
+receipt	text	receipts/FRESH_DRAT_CHECKS.log	2843	6219ee00deb752d88ede6c3bf6569d10bb07c5b83eafb45db36fc1494e27fcc7	-	-	four positive checks plus mismatched-proof negative control

@@ -1,0 +1,503 @@
+\documentclass[11pt]{article}
+
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\URS}{\operatorname{URS}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Sym}{\mathfrak{S}}
+\newcommand{\RowSet}{\mathcal{S}}
+\newcommand{\ClassExcluded}{\mathsf{ClassExcluded}}
+
+\title{\bfseries Symmetry and Repetition in Two Classes\\of Permutation Arrays}
+\author{Sanjit Singh Mehat\\[2pt]\small Independent Researcher}
+\date{December 2026 \enspace\textperiodcentered\enspace Archival release v1.0.0}
+\hypersetup{pdfauthor={Sanjit Singh Mehat},
+  pdftitle={Symmetry and Repetition in Two Classes of Permutation Arrays},
+  pdfsubject={A hybrid Lean and SAT/DRAT symmetry classification},
+  pdfkeywords={generalized Latin rectangles, symmetry, Lean, SAT, DRAT}
+}
+
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We give two restrictions on multisets of permutations satisfying uniform incidence conditions. In every uniform pairwise reflection-symmetric rectangle in $\URS(10,3)$, a permutation of the symbols alone or of the columns alone preserving the row multiset must be trivial. In every perfect sequence covering array with parameters $(9,3,3)$ the eighteen rows are distinct. The first proof reduces to four conjugacy classes and the second to two exact multiplicities. We give the reductions and the correspondence with six independently checkable propositional refutations. A Lean formalization covers the structural part of the first proof. Neither result decides existence at the specified parameters.
+\end{abstract}
+
+\section{Introduction}
+A permutation array records occurrences. If two rows coincide, they still contribute twice to every incidence count. This distinction affects two natural questions. Can one relabel the alphabet and preserve the multiset of complete rows? Can a row itself recur? We treat the first question in a reflection-symmetric rectangle and the second in a sequence covering array. The hypotheses on these two arrays are different. Their common proof issue is that normalizing the rows in an exhaustive exclusion must never assume their distinctness.
+
+\subsection*{Reflection symmetry}
+
+Iurlano and Raidl use the notation $\URS(n,\lambda)$ for uniform
+pairwise reflection-symmetric generalized Latin rectangles (frequency rectangles with $\mu=1$) and study their
+existence, constructions, and group-theoretic structure~\cite{iurlano-raidl}.
+Their Table~1 leaves $\URS(10,3)$
+unresolved.  The present note does not resolve that existence problem.  It
+instead determines two stabilizer axes that any hypothetical member must have.
+The surrounding construction literature includes the earlier framework of
+scrambling permutations~\cite{iurlano-thesis} and the related theory of
+perfect sequence covering arrays~\cite{gentle-wanless}.
+
+Write the rows of $A$ as a multiset $\RowSet(A)$ of permutations.  A
+\emph{pure symbol symmetry} is a permutation $c$ for which
+$c\RowSet(A)=\RowSet(A)$; a \emph{pure column symmetry} is a permutation $d$
+for which $\RowSet(A)d=\RowSet(A)$.  The first condition uses left composition
+on every row and the second uses right composition.  Our substantive result is
+the following.
+
+\begin{theorem}[Pure symbol theorem]\label{thm:symbol}
+For every $A\in\URS(10,3)$, the pure symbol stabilizer is trivial:
+\[
+  c\RowSet(A)=\RowSet(A) \quad\Longrightarrow\quad c=1.
+\]
+\end{theorem}
+
+Inversion of the rows gives the paired conclusion.
+
+\begin{corollary}[Pure column theorem]\label{cor:column}
+For every $A\in\URS(10,3)$, the pure column stabilizer is trivial:
+\[
+  \RowSet(A)d=\RowSet(A) \quad\Longrightarrow\quad d=1.
+\]
+\end{corollary}
+
+The corollary is useful but is not an independent novelty claim: it follows
+formally from Theorem~\ref{thm:symbol}.  More importantly, the two statements
+do not determine the full two-sided stabilizer.  A pair $(c,d)$ with both
+entries nonidentity may still preserve the row multiset under
+$\sigma\mapsto c\sigma d^{-1}$.
+
+The proof of Theorem~\ref{thm:symbol} has two layers.  First, a free-action
+argument reduces a nonidentity symmetry to prime order $2$, $3$, or $5$.
+Order five is ruled out by a dimension argument over $\mathbb F_2$.  An
+order-two symmetry must have cycle type $2^5$, while an order-three symmetry
+has one of three cycle types.  Second, one fixed representative of each of
+those four remaining conjugacy classes is excluded by a checked SAT
+certificate.  Relabeling the symbols transports each representative-level
+exclusion to its complete conjugacy class.
+
+The formal and computational layers are deliberately separated.  No DRAT
+bytes enter Lean.  Lean proves a theorem conditional on four
+$\ClassExcluded$ premises; independently checked CNF/DRAT objects and an
+audited encoder discharge those premises outside Lean.  Section~\ref{sec:trust}
+states this hybrid trust boundary precisely.
+
+\subsection*{Repetition}
+The second result excludes repeated rows in any multiset of permutations of nine symbols covering each ordered triple as a subsequence precisely three times. In Section~\ref{sec:psca} a row of maximum multiplicity takes the place of a group orbit. We can name that row, sort the multiset non-strictly, and preserve exactly the multiplicity being tested. The two refutations here are independent of the four reflection certificates.
+
+\section{Definitions and stabilizer axes}\label{sec:definitions}
+
+Let $[n]=\{0,\ldots,n-1\}$.  An array at parameters $(n,\lambda)$ is a map
+\[
+  A:[\lambda n]\times[n]\longrightarrow[n].
+\]
+For distinct columns $j,k$ and symbols $p,q$, define the bivariate
+frequency
+\[
+ N_{jk}(p,q)
+ =\#\{i\in[\lambda n]: A(i,j)=p,\ A(i,k)=q\}.
+\]
+
+\begin{definition}\label{def:urs}
+Membership of $A$ in $\URS(n,\lambda)$ requires all three conditions below.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item every row $j\mapsto A(i,j)$ is a permutation of $[n]$;
+  \item every symbol occurs exactly $\lambda$ times in every column; and
+  \item $N_{jk}(p,q)=N_{jk}(q,p)$ whenever $j\ne k$ and $p\ne q$.
+\end{enumerate}
+\end{definition}
+
+This is the $\mu=1$ specialization of Definitions 1, 3, and 4
+of~\cite{iurlano-raidl}.  Under the row-permutation condition, the
+column-frequency condition is also a consequence of reflection
+symmetry~\cite[Lemma~1]{iurlano-raidl}; we retain it in
+Definition~\ref{def:urs} to keep
+all counting arguments explicit.
+
+Let $\sigma_i\in\Sym_n$ denote row $i$ and let $\RowSet(A)$ be the multiset
+$[\sigma_i:i\in[\lambda n]]$.  Define
+\[
+ \begin{aligned}
+ L(A)&=\{c\in\Sym_n:c\RowSet(A)=\RowSet(A)\},\\
+ R(A)&=\{d\in\Sym_n:\RowSet(A)d=\RowSet(A)\}.
+ \end{aligned}
+\]
+Both equalities are multiset equalities; no ordering or distinctness of the
+rows is assumed.  For context, the mixed action may be written
+\[
+  (c,d)\cdot\sigma=c\sigma d^{-1},\qquad
+  \Gamma(A)=\{(c,d)\in\Sym_n\times\Sym_n:
+                  c\RowSet(A)d^{-1}=\RowSet(A)\}.
+\]
+Theorem~\ref{thm:symbol} says $L(A)=\{1\}$ and
+Corollary~\ref{cor:column} says $R(A)=\{1\}$.  They do not exclude elements
+of $\Gamma(A)$ off the two coordinate axes.
+
+\section{Reduction to four conjugacy classes}\label{sec:reduction}
+
+The first counting lemma applies at general parameters.
+
+\begin{lemma}[Free-action divisibility]\label{lem:divisibility}
+Let $A\in\URS(n,\lambda)$ and let $c\in L(A)$ have order $m$.
+Then
+\[
+  m\mid \lambda n.
+\]
+If $c$ fixes a symbol, then also $m\mid\lambda$.
+\end{lemma}
+
+\begin{proof}
+Multiset invariance permits the action of $c$ on row values to be lifted to a
+permutation $\rho$ of the $\lambda n$ row occurrences with $\rho^m=1$ and
+\[
+  \sigma_{\rho(i)}=c\sigma_i.
+\]
+One concrete lift orders all occurrences of each repeated row and matches the
+$k$th occurrence of a row with the $k$th occurrence of its image.  This is the
+lift used in the formal proof.
+
+The induced row action is free.  Indeed, if $\rho^a(i)=i$, then
+$c^a\sigma_i=\sigma_i$; surjectivity of the row permutation $\sigma_i$ forces
+$c^a=1$.  Hence every $\langle\rho\rangle$-orbit of row occurrences has size
+$m$, proving $m\mid\lambda n$.
+
+If $c(x)=x$, then for any column $j$ the set
+$\{i:A(i,j)=x\}$ is $\rho$-invariant.  It has cardinality $\lambda$ by
+Definition~\ref{def:urs}, so the same free-orbit count gives
+$m\mid\lambda$.
+\end{proof}
+
+At $(n,\lambda)=(10,3)$, Lemma~\ref{lem:divisibility} yields
+$\ord(c)\mid30$.  An involution in $L(A)$ cannot fix a symbol, since
+$2\nmid3$; it therefore consists of five transpositions and has cycle type
+$2^5$.  An element of order three has cycle type $3^k1^{10-3k}$ for
+$k\in\{1,2,3\}$.  The prime order five is eliminated without SAT\@.
+
+\begin{proposition}[Order five is impossible]\label{prop:order-five}
+If $A\in\URS(10,3)$ and $c\in L(A)$, then $\ord(c)\ne5$.
+\end{proposition}
+
+\begin{proof}
+Suppose $\ord(c)=5$.  The lifted action on the thirty row occurrences is free,
+so it has six orbits.  Lemma~\ref{lem:divisibility} also shows that $c$ has no
+fixed symbol.  Its action on the ten symbols therefore has two orbits of size
+five.  Fix one of them, denoted $Q$, and choose a set $T$ of six row-orbit
+representatives.
+
+For each column $j\in[10]$, define $v_j\in\mathbb F_2^T$ by
+\[
+  v_j(t)=
+  \begin{cases}
+    1,&\sigma_t(j)\in Q,\\
+    0,&\sigma_t(j)\notin Q.
+  \end{cases}
+\]
+Each of the five symbols in $Q$ occurs three times in column $j$, so there are
+fifteen row occurrences whose entry in column $j$ lies in $Q$.  Membership in
+$Q$ is constant along a row orbit, and each orbit has size five.  Exactly three
+representatives therefore contribute, giving
+\[
+  \langle v_j,v_j\rangle=1
+  \quad\text{in }\mathbb F_2.
+\]
+
+For $j\ne k$, the number of rows having both entries in $Q$ equals
+\[
+  \sum_{p,q\in Q} N_{jk}(p,q).
+\]
+The diagonal terms vanish because every row is a permutation.  The remaining
+terms pair under $(p,q)\leftrightarrow(q,p)$, and each pair has equal summands
+by reflection symmetry.  The total is even.  Passing to row-orbit
+representatives does not change its parity, since every orbit has odd size
+five.  Thus
+\[
+  \langle v_j,v_k\rangle=0\qquad(j\ne k).
+\]
+The ten vectors $v_0,\ldots,v_9$ are consequently an orthonormal family in the
+six-dimensional space $\mathbb F_2^T$, which is impossible.
+\end{proof}
+
+\begin{proposition}[Prime-order reduction]\label{prop:prime-reduction}
+If $A\in\URS(10,3)$ has a nonidentity pure symbol symmetry, then $A$ has a
+pure symbol symmetry in one of the four cycle types
+\[
+  2^5,\qquad 3\,1^7,\qquad 3^2 1^4,\qquad 3^3 1.
+\]
+It is enough to exclude one fixed representative of each type, provided the
+representative-to-class transport is established.
+\end{proposition}
+
+\begin{proof}
+Let $c\ne1$ lie in $L(A)$.  Choose a prime $p$ dividing $\ord(c)$ and set
+$b=c^{\ord(c)/p}$.  Then $b\in L(A)$ and $\ord(b)=p$.  Since
+$\ord(c)\mid30$, the prime $p$ is $2$, $3$, or $5$.  The order-five case is
+excluded by Proposition~\ref{prop:order-five}; the preceding cycle-type
+analysis gives exactly the four displayed possibilities.
+
+Permutations in $\Sym_{10}$ are conjugate exactly when they have the same cycle
+type.  If $c_0=g c g^{-1}$ and $c\RowSet(A)=\RowSet(A)$, then relabeling every
+symbol of $A$ by $g$ produces another member of $\URS(10,3)$ whose row multiset
+is stabilized by $c_0$.  Thus a fixed-representative exclusion transports to
+the entire class.
+\end{proof}
+
+\section{Certified finite exclusions}\label{sec:certificates}
+
+For a cycle type $t$, the certificate-facing assertion is
+\[
+ \ClassExcluded(t):\quad
+ \begin{minipage}[t]{0.78\linewidth}
+ there is a fixed representative $c_t\in\Sym_{10}$ of type $t$ such that no
+ $A\in\URS(10,3)$ satisfies $c_t\RowSet(A)=\RowSet(A)$.
+ \end{minipage}
+\]
+The representative-to-class implication in
+Proposition~\ref{prop:prime-reduction} is formalized in Lean, rather than being
+left as an informal symmetry argument.
+
+For a representative $c_t$ of order $m$, the quotient encoding has
+$K=30/m$ representative rows $R_0,\ldots,R_{K-1}$ and expands them as
+\[
+  A(mk+\ell,j)=c_t^{\,\ell}(R_k(j)),
+  \qquad 0\le k<K,\quad 0\le\ell<m.
+\]
+It enforces that every $R_k$ is a permutation, that every column has the exact
+symbol frequencies, and that all reflection counts are balanced.  Three
+satisfiability-preserving normalizations fix one identity representative, fix
+the phase of each orbit, and lexicographically order the blocks.  Conversely,
+the action of a nonidentity symbol symmetry on permutation-valued rows is free,
+so every invariant row multiset has precisely this full-orbit form.
+
+Here is the detailed correspondence used in this exclusion. One-hot variables at each position and for each symbol impose permutation rows. In a symbol orbit $O$ of $c_t$, each representative whose entry in column $j$ belongs to $O$ contributes $m/|O|$ copies of every member of $O$ in that column of the expansion. The encoder therefore requires $\lambda|O|/m$ such representatives, with $\lambda=3$. For a pair of columns consider the action on ordered pairs of distinct symbols. A representative pair in an orbit $D$ contributes $m/|D|$ occurrences of each element of $D$. The reversed orbit has the same size. Thus equality of the two representative counts is precisely the reflection condition. When the orbit equals its reversal there is nothing to impose. One selected pair forces its orbit indicator and at-most-one clauses rule out all others. The unary threshold counters encode the number of selected indicators by the recurrence in Section~\ref{sec:psca}.
+
+To see that the normalizations are simultaneous, permute the columns to make a chosen first representative the identity. This commutes with symbol relabeling. In each block choose a phase whose first symbol is minimal in its orbit. The identity already satisfies this condition. Sort the representatives non-strictly, retaining an identity first. Repeated representatives are permitted. These steps give a satisfying assignment from every putative symmetric array, the implication needed for exclusion.
+
+The four resulting CNFs and their DRAT proofs have the dimensions shown in
+Table~\ref{tab:certificates}.  The representatives use zero-based cycle
+notation.  Each archived replay exited zero with the summary \texttt{s VERIFIED}.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+cycle type & representative & variables / clauses & proof bytes & replay (s)\\
+\midrule
+$2^5$       & $(0\,1)(2\,3)(4\,5)(6\,7)(8\,9)$
+            & $437{,}919/2{,}370{,}769$ & $4{,}077{,}232{,}423$ & $6{,}715.613$\\
+$3\,1^7$    & $(0\,1\,2)$
+            & $289{,}089/1{,}778{,}199$ & $41{,}363{,}037$ & $21.279$\\
+$3^2 1^4$   & $(0\,1\,2)(3\,4\,5)$
+            & $189{,}889/1{,}016{,}889$ & $29{,}945{,}262$ & $15.172$\\
+$3^3 1$     & $(0\,1\,2)(3\,4\,5)(6\,7\,8)$
+            & $150{,}089/763{,}359$ & $31{,}394{,}689$ & $28.959$\\
+\bottomrule
+\end{tabular}
+\caption{The four fixed-representative exclusions.  Full SHA-256 identities
+are retained in the companion artifact manifest.}\label{tab:certificates}
+\end{table}
+
+All four CNFs were regenerated byte-for-byte from the archived encoder.  The
+proofs were checked with \texttt{drat-trim} at source commit
+\texttt{2e3b2dc0ecf938addbd779d42877b6ed69d9a985}; a deliberately mismatched
+proof/CNF control returned \texttt{s NOT VERIFIED}.  DRAT and its independent
+checking model are described in~\cite{wetzler-drat,heule-drat}.
+
+\begin{proposition}[Fixed representatives are excluded]
+For each
+\[
+ t\in\{2^5,3\,1^7,3^2 1^4,3^3 1\},
+\]
+the assertion $\ClassExcluded(t)$ holds in the hybrid certificate model of
+Section~\ref{sec:trust}.
+\end{proposition}
+
+\begin{proof}
+For each fixed representative, the audited quotient encoder is satisfiable if
+and only if there is a member of $\URS(10,3)$ with the prescribed pure symbol
+symmetry.  Byte-identical regeneration establishes the identity of the checked
+CNF, and the corresponding DRAT payload is accepted by the independently built
+checker.  Hence each CNF is unsatisfiable and the associated fixed
+representative cannot occur.
+\end{proof}
+
+\section{Proofs of the main results}\label{sec:main-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:symbol}]
+Suppose $c\in L(A)$ is nonidentity.  Proposition~\ref{prop:prime-reduction}
+produces a prime-order symmetry in one of the four classes listed there.
+Section~\ref{sec:certificates} excludes a fixed representative of that class,
+and the representative-to-class transport excludes the entire class.  This is
+a contradiction.  Therefore $c=1$.
+\end{proof}
+
+For the column statement, let
+\[
+  A^{-1}\quad\text{have row multiset}\quad
+  \RowSet(A^{-1})=[\sigma^{-1}:\sigma\in\RowSet(A)].
+\]
+
+\begin{lemma}[Row-inverse closure]\label{lem:inverse}
+If $A\in\URS(n,\lambda)$, then $A^{-1}\in\URS(n,\lambda)$.
+\end{lemma}
+
+\begin{proof}
+Every inverse row is again a permutation.  The number of inverse rows taking
+$j$ to $q$ equals the number of original rows taking $q$ to $j$, so the column
+condition for $A^{-1}$ is the column condition for $A$ with the roles of
+positions and symbols interchanged.  Likewise,
+\[
+ \#\{\sigma:\sigma^{-1}(j)=p,\ \sigma^{-1}(k)=q\}
+ =\#\{\sigma:\sigma(p)=j,\ \sigma(q)=k\},
+\]
+and the reflection identity for $A$ at columns $p,q$ and symbols $j,k$ gives
+the reflection identity for $A^{-1}$.  Thus all three conditions in
+Definition~\ref{def:urs} are preserved.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:column}]
+Assume $\RowSet(A)d=\RowSet(A)$.  Inverting all rows and using
+$(\sigma d)^{-1}=d^{-1}\sigma^{-1}$ gives
+\[
+  d^{-1}\RowSet(A^{-1})=\RowSet(A^{-1}).
+\]
+By Lemma~\ref{lem:inverse}, $A^{-1}\in\URS(10,3)$, so
+Theorem~\ref{thm:symbol} gives $d^{-1}=1$ and hence $d=1$.
+\end{proof}
+
+\section{Formal verification and trust boundary}\label{sec:trust}
+
+The structural development was checked with Lean 4.28.0~\cite{lean4} and
+Mathlib~\cite{mathlib}.  The exact dependency and source identities are:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+Mathlib commit & \texttt{8f9d9cff6bd728b17a24e163c9402775d9e6a365}\\
+source commit  & \texttt{277627cf98997ec0fccfdd0a1f5db36534edad63}\\
+source tree    & \texttt{0ad714ebfe10135193bac3819f6c4127fa4c658e}.
+\end{tabular}
+\end{center}
+
+The division of responsibility is as follows.
+
+\paragraph{Inside Lean.}
+The frozen definition of $\URS$; free-action divisibility; the order-two and
+order-three cycle reductions; the order-five exclusion; closure under powers;
+symbol relabeling and conjugacy transport; the
+$\ClassExcluded$ representative-to-class bridge; the final symbol reduction;
+row-inverse closure; and the column-to-symbol transfer.
+
+\paragraph{Outside Lean.}
+Unsatisfiability of the four fixed CNFs; correctness of the DRAT checker; and
+the correspondence between the audited quotient encoder and the mathematical
+$\ClassExcluded$ statements.
+
+In particular, the two Lean capstones are
+\begin{center}
+\small
+\texttt{symbol\_symmetry\_trivial\_of\_classExcluded}\\
+\texttt{column\_symmetry\_trivial\_of\_classExcluded}.
+\end{center}
+\noindent
+Both declarations require one involution exclusion and one family of exclusions indexed by the three order-three types.  No certificate
+bytes are imported into Lean, and no Lean declaration discharges those
+premises.  The unconditional scoped theorem is the metatheoretic composition
+\[
+ \begin{gathered}
+ \text{four checked fixed-representative exclusions}
+ +\text{ audited encoder correspondence}\\
+ +\text{ Lean representative-to-class transport and closure}.
+ \end{gathered}
+\]
+Axiom traces for the twenty-three audited Lean declarations report only
+the standard logical principles \emph{propext}, \emph{Classical.choice}, and
+\emph{Quot.sound}.  The source contains no \texttt{sorry}, added axiom, unsafe
+declaration, foreign hook, or generated certificate theorem.
+
+The companion volume contains the four compressed traces. The longest expands to $4{,}077{,}232{,}423$ bytes. The supplement supplies regeneration and checking instructions. The long proof was checked in the original independent audit. The present review matched its bytes and regenerated the formula without repeating that check.
+
+\input{repetition}
+
+\begin{thebibliography}{10}
+
+\bibitem{yuster}
+R. Yuster, Perfect sequence covering arrays, 2020.
+\url{https://arxiv.org/abs/2002.08914}
+
+\bibitem{njl}
+J. Na, J. Jedwab and S. Li, A group-based structure for perfect sequence covering arrays, 2022.
+\url{https://arxiv.org/abs/2202.01948}
+
+
+\bibitem{iurlano-raidl}
+E.~Iurlano and G.~R. Raidl,
+\newblock Pairwise reflection symmetry in generalized Latin rectangles (v1), revised as \emph{Pairwise reflection symmetry in frequency rectangles},
+\newblock \emph{arXiv:2606.28315} (2026).
+\newblock \url{https://arxiv.org/abs/2606.28315}
+
+\bibitem{iurlano-thesis}
+E.~Iurlano,
+\newblock \emph{Scrambling Permutations and Related Structures: Asymptotics and Constructions},
+\newblock Diploma thesis, TU Wien, 2022.
+\newblock \url{https://doi.org/10.34726/hss.2022.102263}
+
+\bibitem{gentle-wanless}
+A.~R. Gentle and I.~M. Wanless,
+\newblock On perfect sequence covering arrays,
+\newblock \emph{Annals of Combinatorics} 27 (2023), 539--564.
+\newblock \url{https://doi.org/10.1007/s00026-022-00610-6}
+
+\bibitem{lean4}
+L.~de Moura and S.~Ullrich,
+\newblock The Lean 4 theorem prover and programming language,
+\newblock in \emph{Automated Deduction -- CADE 28}, LNCS 12699,
+Springer, 2021, 625--635.
+\newblock \url{https://doi.org/10.1007/978-3-030-79876-5_37}
+
+\bibitem{mathlib}
+The mathlib Community,
+\newblock The Lean mathematical library,
+\newblock in \emph{Proceedings of CPP 2020}, ACM, 2020, 367--381.
+\newblock \url{https://doi.org/10.1145/3372885.3373824}
+
+\bibitem{wetzler-drat}
+N.~Wetzler, M.~J.~H. Heule, and W.~A. Hunt, Jr.,
+\newblock DRAT-trim: Efficient checking and trimming using expressive clausal proofs,
+\newblock in \emph{Theory and Applications of Satisfiability Testing -- SAT 2014},
+LNCS 8561, Springer, 2014, 422--429.
+\newblock \url{https://doi.org/10.1007/978-3-319-09284-3_31}
+
+\bibitem{heule-drat}
+M.~J.~H. Heule,
+\newblock The DRAT format and DRAT-trim checker,
+\newblock \emph{arXiv:1610.06229} (2016).
+\newblock \url{https://arxiv.org/abs/1610.06229}
+
+\end{thebibliography}
+
+\end{document}
